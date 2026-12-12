@@ -36,8 +36,12 @@ function PackageBookButton({
 
   return (
     <TrackedBookLink href={bookHref} location="services_card" className="block leading-none">
-      <Button variant="primary" size="md" className="pointer-events-none w-full flex items-center justify-center gap-2">
-        <FiCalendar className="w-4 h-4" />
+      <Button
+        variant="primary"
+        size="md"
+        className="pointer-events-none w-full flex items-center justify-center gap-2 whitespace-nowrap"
+      >
+        <FiCalendar className="w-4 h-4 flex-shrink-0" />
         {label}
         <span className="sr-only">, {level}</span>
       </Button>
@@ -89,10 +93,10 @@ export default function ServiceComparisonTable({ comparison, columnFootnotes }: 
       </div>
 
       <div className="hidden md:block overflow-x-auto">
-        <table className="w-full min-w-[40rem] text-sm text-left border-collapse">
+        <table className="w-full min-w-[40rem] table-fixed text-sm text-left border-collapse">
           <thead>
             <tr className="border-b border-primary-dark/10">
-              <th scope="col" className="py-3 pr-4 font-semibold text-primary-dark align-bottom">
+              <th scope="col" className="w-[9.5rem] py-3 pr-4 font-semibold text-primary-dark align-bottom">
                 {columnHeader}
               </th>
               {levels.map((level) => (
@@ -123,11 +127,11 @@ export default function ServiceComparisonTable({ comparison, columnFootnotes }: 
               </tr>
             ))}
             <tr>
-              <th scope="row" className="py-3 pr-4 align-middle">
+              <th scope="row" className="py-3 pr-4 align-top">
                 <span className="sr-only">Boeken</span>
               </th>
               {levels.map((level, index) => (
-                <td key={level} className="py-3 px-3 align-middle space-y-2">
+                <td key={level} className="py-3 px-3 align-top space-y-2">
                   <PackageBookButton
                     serviceId={serviceIds[index]}
                     level={level}
