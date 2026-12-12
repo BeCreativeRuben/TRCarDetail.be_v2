@@ -1,5 +1,21 @@
 import type { Service } from '@/lib/types'
-import { extrasAsServices } from '@/lib/extras-catalog'
+import { LARGE_CAR_SURCHARGE_EUR } from '@/lib/cars'
+import { EXTRAS_CATALOG, extrasAsServices } from '@/lib/extras-catalog'
+
+/** Vergelijkingstabel (Polieren-stijl) voor een diensten-tab. */
+export type PackageComparison = {
+  columnHeader: string
+  levels: readonly string[]
+  serviceIds: readonly string[]
+  rows: readonly { label: string; values: readonly string[]; emphasize?: boolean }[]
+  included: readonly string[]
+  bookingHrefs?: readonly string[]
+  comingSoon?: readonly boolean[]
+  bookLabel?: string
+}
+
+const eur = (n: number) => `€${n}`
+const largeCarToeslag = `+€${LARGE_CAR_SURCHARGE_EUR}`
 
 /** Enige bron voor interieur-/exterieurcatalogus (ook gebruikt door combinaties en “op maat”). */
 export const interieurCatalog: Service[] = [
@@ -229,6 +245,14 @@ export const polierenFaq = [
   },
 ]
 
+export const polierenPackageComparison: PackageComparison = {
+  columnHeader: 'Correctie',
+  levels: polierenLevels,
+  serviceIds: polierenLevelServiceIds,
+  rows: polierenComparison,
+  included: polierenIncluded,
+}
+
 export const coatingServices: Service[] = [
   {
     id: 'coating-basis',
@@ -288,3 +312,265 @@ export const extrasServices: Service[] = extrasAsServices()
 export const polierenFromPrices: number[] = (
   polierenComparison.find((row) => row.label === 'Vanaf-prijs')?.values ?? []
 ).map((v) => Number(v.replace(/[^0-9]/g, '')))
+
+// ---------------------------------------------------------------------------
+// Intro + vergelijkingstabellen (zelfde layouttaal als Polieren)
+// ---------------------------------------------------------------------------
+
+export const categoryIntros: Record<string, string> = {
+  exterieur:
+    'Houd je auto glanzend en in topvorm. Van een grondige handwas tot een volledige decontaminatie: kies het exterieurpakket dat bij jouw wagen past.',
+  interieur:
+    'Van een snelle opfrissing tot een complete dieptereiniging. Elk interieurpakket is afgestemd op de staat van je wagen en hoeveel detail je verwacht.',
+  full:
+    'Interieur én exterieur in één afspraak. Ideaal als je je wagen binnen én buiten wilt laten stralen – kies Basis, Deluxe of Premium, of stel zelf een combinatie op maat samen.',
+  polieren:
+    'Kleine krasjes, swirl marks of een doffe glans na de wasstraat? Met polijsten halen we de originele diepte en glans terug uit je lak: zonder te verven, zonder compromissen. Ideaal als voorbereiding op een keramische coating, of gewoon om je auto er weer als nieuw te laten uitzien.',
+  coating:
+    'Een keramische coating beschermt je lak tegen krassen, UV en vervuiling, en zorgt voor een diepe glans die makkelijk schoon te houden is.',
+  moto:
+    "Professionele reiniging en detailing voor moto's en motorfietsen. Binnenkort beschikbaar – wij breiden onze diensten uit zodat ook jouw motor dezelfde zorg en glans krijgt als je auto.",
+  extras:
+    "Optionele extra's die je bij je behandeling kunt toevoegen: van wax en glascoating tot bodemreiniging of hondenharen verwijderen.",
+}
+
+function priceOf(services: Service[], id: string): string {
+  const service = services.find((s) => s.id === id)
+  return service && service.basePrice > 0 ? eur(service.basePrice) : 'Op aanvraag'
+}
+
+export const exterieurPackageComparison: PackageComparison = {
+  columnHeader: 'Pakket',
+  levels: ['Basis', 'Deluxe'],
+  serviceIds: ['exterieur-basis', 'exterieur-deluxe'],
+  rows: [
+    {
+      label: 'Geschikt voor',
+      values: [
+        'Regelmatig onderhoud, glans behouden',
+        'Grondige opfrisbeurt, hardnekkig vuil, beschermlaag',
+      ],
+    },
+    {
+      label: 'Resultaat',
+      values: [
+        'Schone, glanzende wagen met verzorgde details',
+        'Dieptereinigde lak + waxbescherming (2-3 maanden)',
+      ],
+    },
+    {
+      label: 'Extra t.o.v. Basis',
+      values: [
+        '—',
+        'Decontaminatie, teer & vliegroest, kleibehandeling, wax',
+      ],
+    },
+    {
+      label: 'Prijs',
+      values: [priceOf(exterieurServices, 'exterieur-basis'), priceOf(exterieurServices, 'exterieur-deluxe')],
+      emphasize: true,
+    },
+    {
+      label: 'Toeslag grote wagen',
+      values: [largeCarToeslag, largeCarToeslag],
+      emphasize: true,
+    },
+  ],
+  included: exterieurBasisFeatures,
+}
+
+export const interieurPackageComparison: PackageComparison = {
+  columnHeader: 'Pakket',
+  levels: ['Basis', 'Deluxe', 'Premium'],
+  serviceIds: ['interieur-basis', 'interieur-deluxe', 'interieur-premium'],
+  rows: [
+    {
+      label: 'Geschikt voor',
+      values: [
+        'Goed onderhouden wagen opfrissen (geen dieptereiniging)',
+        'Uitgebreide dieptereiniging van alle details',
+        'Verwaarloosde interieurs, maximale hygiëne',
+      ],
+    },
+    {
+      label: 'Resultaat',
+      values: [
+        'Fris en net interieur',
+        'Dieptereinigde oppervlakken + verfrissende geur',
+        'Stoom & extractor: zo goed als showroomfris',
+      ],
+    },
+    {
+      label: 'Extra t.o.v. vorig niveau',
+      values: [
+        '—',
+        'Dieptereiniging, uitblazen, leder/stof/alcantara, geur',
+        'Stoomreiniging + extractor voor zetels, tapijten en matten',
+      ],
+    },
+    {
+      label: 'Prijs',
+      values: [
+        priceOf(interieurServices, 'interieur-basis'),
+        priceOf(interieurServices, 'interieur-deluxe'),
+        priceOf(interieurServices, 'interieur-premium'),
+      ],
+      emphasize: true,
+    },
+    {
+      label: 'Toeslag grote wagen',
+      values: [largeCarToeslag, largeCarToeslag, largeCarToeslag],
+      emphasize: true,
+    },
+  ],
+  included: [
+    'Interieur stofzuigen',
+    'Oppervlakken afstoffen / behandelen met microvezeldoeken',
+    'Aandacht voor dashboard, stuur en middenconsole (niveau afhankelijk van pakket)',
+  ],
+}
+
+export const fullPackageComparison: PackageComparison = {
+  columnHeader: 'Pakket',
+  levels: ['Basis', 'Deluxe', 'Premium'],
+  serviceIds: ['full-basis', 'full-deluxe', 'full-premium'],
+  rows: [
+    {
+      label: 'Combinatie',
+      values: [
+        'Exterieur Basis + Interieur Basis',
+        'Exterieur Basis + Interieur Deluxe',
+        'Exterieur Basis + Interieur Premium',
+      ],
+    },
+    {
+      label: 'Geschikt voor',
+      values: [
+        'Regelmatige full-service onderhoudsbeurt',
+        'Grondige binnen- én buitenopfrissing',
+        'Maximale reiniging binnen + glanzend exterieur',
+      ],
+    },
+    {
+      label: 'Prijs',
+      values: [
+        priceOf(fullServices, 'full-basis'),
+        priceOf(fullServices, 'full-deluxe'),
+        priceOf(fullServices, 'full-premium'),
+      ],
+      emphasize: true,
+    },
+    {
+      label: 'Toeslag grote wagen',
+      values: [largeCarToeslag, largeCarToeslag, largeCarToeslag],
+      emphasize: true,
+    },
+  ],
+  included: [
+    ...exterieurBasisFeatures,
+    'Interieurniveau volgens gekozen pakket (Basis, Deluxe of Premium)',
+  ],
+}
+
+export const fullCustomService = fullServices.find((s) => s.id === 'full-custom')!
+
+export const coatingPackageComparison: PackageComparison = {
+  columnHeader: 'Pakket',
+  levels: ['Basis', 'Deluxe', 'Premium'],
+  serviceIds: ['coating-basis', 'coating-deluxe', 'coating-premium'],
+  rows: [
+    {
+      label: 'Geschikt voor',
+      values: [
+        'Stevige basisbescherming met lichte lakcorrectie',
+        'Langere bescherming + ruitencoating',
+        'Maximale levensduur + jaarlijkse controle',
+      ],
+    },
+    {
+      label: 'Bescherming',
+      values: ['2 jaar', '3 jaar', '4-5 jaar'],
+    },
+    {
+      label: 'Lakcorrectie',
+      values: ['Lichte lakcorrectie', 'Uitgebreide lakcorrectie', 'Volledige lakcorrectie (meerdere stappen)'],
+    },
+    {
+      label: 'Extra inbegrepen',
+      values: ['—', 'Ruitencoating', 'Ruitencoating + jaarlijkse gratis controle'],
+    },
+    {
+      label: 'Prijs',
+      values: [
+        priceOf(coatingServices, 'coating-basis'),
+        priceOf(coatingServices, 'coating-deluxe'),
+        priceOf(coatingServices, 'coating-premium'),
+      ],
+      emphasize: true,
+    },
+    {
+      label: 'Toeslag grote wagen',
+      values: [largeCarToeslag, largeCarToeslag, largeCarToeslag],
+      emphasize: true,
+    },
+  ],
+  included: [
+    'Grondige decontaminatie vooraf',
+    'Lakcorrectie waar nodig (niveau afhankelijk van pakket)',
+    'Professionele aanbreng van de coating',
+    'Advies voor onderhoud nadien',
+  ],
+}
+
+export const coatingFaq = [
+  {
+    question: 'Hoeveel kost een coating?',
+    answer: 'Vanaf €450, afhankelijk van de staat van je lak en de gewenste bescherming.',
+  },
+  {
+    question: 'Hoe lang duurt de behandeling?',
+    answer: 'Reken op een hele dag, inclusief voorbereiding en lakcorrectie.',
+  },
+  {
+    question: 'Is een coating beter dan wax?',
+    answer:
+      'Wax ligt los op de lak en is na enkele weken tot maanden verdwenen. Een keramische coating bindt met de lak en beschermt veel langer, met een sterkere glans en betere bescherming tegen krassen en vervuiling.',
+  },
+]
+
+export const motoPackageComparison: PackageComparison = {
+  columnHeader: 'Dienst',
+  levels: ['Moto Detailing'],
+  serviceIds: ['moto-detailing'],
+  rows: [
+    {
+      label: 'Geschikt voor',
+      values: ["Moto's en motorfietsen"],
+    },
+    {
+      label: 'Resultaat',
+      values: ['Professionele reiniging, glans en detailzorg zoals bij je auto'],
+    },
+    {
+      label: 'Prijs',
+      values: ['Binnenkort beschikbaar'],
+      emphasize: true,
+    },
+  ],
+  included: motoServices[0]?.features ?? [],
+  comingSoon: [true],
+}
+
+export const extrasOptionRows = EXTRAS_CATALOG.map((e) => ({
+  id: e.id,
+  name: e.name,
+  description: e.description,
+  priceLabel: `${e.priceNote ? `${e.priceNote} ` : ''}${eur(e.priceExclBtwEuro)}`,
+  href: '/booking?from=services_card#booking-extras' as const,
+}))
+
+export const extrasIncluded = [
+  'Toe te voegen bij je interieur-, exterieur- of full-pakket',
+  'Duidelijke prijs per extra (sommige “vanaf”)',
+  'Selecteerbaar in het boekingsformulier',
+]
